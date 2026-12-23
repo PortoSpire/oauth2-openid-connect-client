@@ -91,6 +91,7 @@ final class OpenIDConnectProvider extends GenericProvider
      */
     public function getPublicKey(): array
     {
+        $self = $this;
         if (is_array($this->publicKey)) {
             $self = $this;
             return array_map(
@@ -103,8 +104,8 @@ final class OpenIDConnectProvider extends GenericProvider
 
         return [$this->constructKey($this->publicKey)];
     }
-
-    private function constructKey(string $content): Key
+    
+        private function constructKey(string $content): Key
     {
         if (strpos($content, 'file://') === 0) {
             return InMemory::file($content);
@@ -201,6 +202,15 @@ final class OpenIDConnectProvider extends GenericProvider
         }
 
         return $accessToken;
+    }
+    
+    protected function validateSignature(Token $token, Key $key): bool
+    {
+        $validatorConfig = Configuration::forAsymmetricSigner($this->signer, $key, $key);
+        $validatorConfig->setValidationConstraints(new SignedWith($this->signer, $key));
+        $validator = $validatorConfig->validator();
+
+        return $validator->validate($token, ...$validatorConfig->validationConstraints());
     }
 
     protected function validateSignature(Token $token, Key $key): bool

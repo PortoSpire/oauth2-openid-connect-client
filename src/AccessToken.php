@@ -28,7 +28,6 @@ final class AccessToken extends LeagueAccessToken
                 throw new InvalidTokenException('Received wrong token type (expected Plain)');
             }
             $this->idToken = $token;
-
             unset($this->values['id_token']);
         }
     }
