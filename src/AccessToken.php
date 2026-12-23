@@ -20,9 +20,7 @@ final class AccessToken extends LeagueAccessToken
 
         if (isset($this->values['id_token'])) {
             // Signature is validated outside, this just parses the token
-            $token = Configuration::forUnsecuredSigner()
-                ->parser()
-                ->parse($this->values['id_token']);
+            $token = (new \Lcobucci\JWT\Token\Parser(new \Lcobucci\JWT\Encoding\JoseEncoder()))->parse($options['id_token']);
 
             if (!$token instanceof Plain) {
                 throw new InvalidTokenException('Received wrong token type (expected Plain)');
