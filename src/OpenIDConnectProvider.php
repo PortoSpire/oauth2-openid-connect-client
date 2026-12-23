@@ -213,15 +213,6 @@ final class OpenIDConnectProvider extends GenericProvider
         return $validator->validate($token, ...$validatorConfig->validationConstraints());
     }
 
-    protected function validateSignature(Token $token, Key $key): bool
-    {
-        $validatorConfig = Configuration::forAsymmetricSigner($this->signer, $key, $key);
-        $validatorConfig->setValidationConstraints(new SignedWith($this->signer, $key));
-        $validator = $validatorConfig->validator();
-
-        return $validator->validate($token, ...$validatorConfig->validationConstraints());
-    }
-
     /**
      * Overload parent as OpenID Connect specification states scopes shall be separated by spaces
      */
