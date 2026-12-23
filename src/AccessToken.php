@@ -7,6 +7,7 @@ namespace OpenIDConnectClient;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Token\Plain;
 use League\OAuth2\Client\Token\AccessToken as LeagueAccessToken;
+use OpenIDConnectClient\Exception\InvalidTokenException;
 
 final class AccessToken extends LeagueAccessToken
 {

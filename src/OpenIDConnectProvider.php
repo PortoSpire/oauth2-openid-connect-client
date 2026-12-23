@@ -93,6 +93,7 @@ final class OpenIDConnectProvider extends GenericProvider
     {
         $self = $this;
         if (is_array($this->publicKey)) {
+            $self = $this;
             return array_map(
                 static function (string $key) use ($self): Key {
                     return $self->constructKey($key);
@@ -126,6 +127,7 @@ final class OpenIDConnectProvider extends GenericProvider
         if (!$accessToken instanceof AccessToken) {
             throw new InvalidTokenException('Received wrong access token type');
         }
+
         $token = $accessToken->getIdToken();
 
         // id_token is empty.
@@ -202,6 +204,15 @@ final class OpenIDConnectProvider extends GenericProvider
         return $accessToken;
     }
     
+    protected function validateSignature(Token $token, Key $key): bool
+    {
+        $validatorConfig = Configuration::forAsymmetricSigner($this->signer, $key, $key);
+        $validatorConfig->setValidationConstraints(new SignedWith($this->signer, $key));
+        $validator = $validatorConfig->validator();
+
+        return $validator->validate($token, ...$validatorConfig->validationConstraints());
+    }
+
     protected function validateSignature(Token $token, Key $key): bool
     {
         $validatorConfig = Configuration::forAsymmetricSigner($this->signer, $key, $key);
